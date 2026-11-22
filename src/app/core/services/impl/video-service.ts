@@ -1,6 +1,6 @@
 import { Service, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import { MediaRecording } from '../../models/media';
+import { MediaRecording } from '../../../models/media';
 
 export interface VideoRecording extends MediaRecording {
 
@@ -8,7 +8,8 @@ export interface VideoRecording extends MediaRecording {
 
 @Service()
 export class VideoService {
-  private stream = signal<MediaStream | null>(null)
+  private videoOnlyStream = signal<MediaStream | null>(null)
+  private recordingStream = signal<MediaStream | null>(null);
 
   private recorder: MediaRecorder | null = null;
   private blobChunks: Blob[] = []
@@ -24,11 +25,31 @@ export class VideoService {
 
   async inititalize(): Promise<void> {
 
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+    const videoAudioStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        sampleRate: 48000,
+        channelCount: 1
+      },
+      video: true
+    })
 
-    this.stream.set(stream)
+    const videoOnlyStream = new MediaStream(
+      videoAudioStream.getVideoTracks()
+    );
 
-    this.recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8,opus' });
+
+
+    this.videoOnlyStream.set(videoOnlyStream)
+    this.recordingStream.set(videoAudioStream);
+
+    this.recorder = new MediaRecorder(videoAudioStream, {
+      mimeType: 'video/webm;codecs=vp8,opus',
+      videoBitsPerSecond: 2_500_000,
+      audioBitsPerSecond: 128_000
+    });
 
     this.recorder.addEventListener("dataavailable", (event: any) => {
       if (event.data.size > 0) {
@@ -80,7 +101,7 @@ export class VideoService {
   }
 
   get mediaStream() {
-    return this.stream()
+    return this.videoOnlyStream()
   }
 
   private enforceMaxRecordingTime(): void {
@@ -98,8 +119,14 @@ export class VideoService {
 
   destroy(): void {
     this.clearRecordingTimer();
-    this.stream()?.getTracks().forEach(track => track.stop())
-    this.stream.set(null)
+    if (this.recorder?.state === 'recording') {
+      this.recorder.stop()
+    }
+    this.recordingStream()?.getTracks().forEach(track => track.stop());
+
+    this.recordingStream.set(null)
+    this.videoOnlyStream.set(null)
+
     this.recorder = null
     this.blobChunks = []
   }

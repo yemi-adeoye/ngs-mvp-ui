@@ -1,15 +1,15 @@
 <div class="audio-previewer-container d-flex flex-column flex-grow-1 bordered rounded">
-  <div class="d-flex mb-1 p-0">
-    <button class="btn control-icon delete ms-auto" (click)="handleDelete()">
+  <div class="d-flex p-0 position-relative">
+    <button
+      class="btn control-icon delete ms-auto position-absolute"
+      (click)="handleDeleteButtonClick()"
+    >
       <i class="bi bi-x"></i>
     </button>
+    <div class="visualizer w-100 d-flex"></div>
   </div>
 
-  <div class="idle d-flex flex-column justify-content-center align-items-center">
-    Visualization goes here
-  </div>
-
-  <div class="controls d-flex align-items-center mt-auto gap-2 small">
+  <div class="controls d-flex align-items-center mt-auto gap-2 small m-0 p-0">
     <button class="btn btn-link p-0 control-icon ms-1" (click)="handlePlayback()">
       @if (playbackState() == 'IDLE' || playbackState() == 'PAUSED') {
         <i class="bi bi-play-fill"></i>
@@ -46,6 +46,7 @@
     </button>
   </div>
 </div>
+
 <audio
   #audioPlayer
   (timeupdate)="handleAudioPlayerTimeUpdate()"

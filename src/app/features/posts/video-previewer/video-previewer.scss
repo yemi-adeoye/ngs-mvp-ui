@@ -1,0 +1,102 @@
+@use '../../../../styles/variables' as ngs;
+
+.video-previewer-container {
+  border: 1px solid #ccc;
+  width: 100%;
+  height: 100%;
+}
+
+.mode-preview {
+  width: 128px;
+  height: 128px;
+}
+
+.mode-view {
+  width: 100%;
+  height: 100%;
+}
+
+video {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 2px;
+  // max-height: 200px;
+}
+
+.play {
+  cursor: pointer;
+  width: 48px;
+  height: 48px;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2em;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.progress {
+  height: 3px;
+  border-radius: 10px;
+}
+
+.video-previewer-container:hover .play,
+.video-previewer-container:hover .mute,
+.video-previewer-container:focus-within .play .video-previewer-container:focus-within .mute {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .play {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play .control-btn {
+    transition: none;
+  }
+}
+
+.mute,
+.delete {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+}
+
+.mute {
+  bottom: 6px;
+  right: 6px;
+  opacity: 0;
+}
+
+.delete {
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+
+  &:hover {
+    background: rgba(90, 90, 90, 0.9);
+  }
+}

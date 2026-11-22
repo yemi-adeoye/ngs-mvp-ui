@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, signal, computed, ElementRef, ViewChild, Input } from '@angular/core';
 import { MediaMode } from '../content-editor/content-editor';
 import { IDLE, MediaState, PLAYED, RECORDED, RECORDING } from '../../../models/media.state';
-import { VideoRecording, VideoService } from '../../../core/services/video-service';
+import { VideoRecording, VideoService } from '../../../core/services/impl/video-service';
 
 @Component({
   selector: 'ngs-video-capture',
@@ -80,20 +80,23 @@ export class VideoCapture {
   handleRecordButtonClick() {
     switch (this.controlState()) {
       case IDLE:
-      case RECORDED:
-      case PLAYED:
-        console.log(this.recordingId)
         this.controlState.set(RECORDING)
-
 
         this.videoService.startRecording(this.recordingId, (elapsedSeconds) => {
           const remaining = Math.max(0, 60 - elapsedSeconds)
           this.recordingDuration.set(remaining)
         })
 
-
+        this.recordingDuration.set(0)
+        this.videoCurrentTime.set(0)
+        break;
+      case RECORDED:
+      case PLAYED:
+        this.controlState.set(IDLE)
         this.playbackState.set(IDLE)
         this.recordingDuration.set(0)
+        this.videoCurrentTime.set(0)
+        this.videoDuration.set(0)
         break;
 
       case RECORDING:
@@ -108,8 +111,12 @@ export class VideoCapture {
     }
   }
 
-  handlePlayback() {
+  handleSwitchButtonClick() {
 
+  }
+
+  handlePlayback() {
+    this.recordingPreviewerElementRef.nativeElement.play()
   }
 
   handleMute() {
@@ -121,13 +128,18 @@ export class VideoCapture {
     this.playbackState.set(PLAYED)
   }
 
-  handleRecordingDone() {
+  handleUseVideoButtonClick() {
     this.mediaMode.emit(null)
     this.recordingComplete.emit(this.recordedVideo)
   }
 
+  handleVideoPlayerTimeUpdate() {
+    this.videoCurrentTime.set(Math.floor(this.recordingPreviewerElementRef.nativeElement.currentTime))
+  }
+
   @ViewChild('camera')
   set cameraElement(element: ElementRef<HTMLVideoElement> | undefined) {
+    // this.cameraElement = element
     if (element) {
       void this.attachCamera(element);
     }
@@ -163,7 +175,7 @@ export class VideoCapture {
   }
 
   private recordingEnded(recording: VideoRecording): void {
-    if (recording.blob == null) {
+    if (recording.blob == null || recording.duration == null) {
       console.error('Nothing was recorded')
       return
     }

@@ -15,7 +15,26 @@
       <div class="modal-body">
         <div class="video-previewer-container d-flex flex-column border rounded">
           @if (controlState() === 'IDLE' || controlState() === 'RECORDING') {
-            <video class="w-100" #camera autoplay muted playsInline controls></video>
+            <div class="camera-container">
+              @if (controlState() === 'RECORDING') {
+                <span class="recording-indicator"
+                  ><i class="bi bi-circle-fill recording-dot is-recording"> </i
+                  ><span>{{ formatTime(recordingDuration()) }}</span></span
+                >
+              }
+              <video class="w-100" #camera autoplay muted playsInline></video>
+              @if (controlState() === 'IDLE') {
+                <button
+                  type="button"
+                  class="camera-switch"
+                  (click)="handleSwitchButtonClick()"
+                  aria-label="Switch camera"
+                  title="Switch camera"
+                >
+                  <i class="bi bi-arrow-repeat"></i>
+                </button>
+              }
+            </div>
           }
 
           @if (
@@ -28,9 +47,9 @@
               #recordingPreviewer
               [src]="videoUrl()"
               (ended)="handlePlayEnded()"
+              (timeupdate)="handleVideoPlayerTimeUpdate()"
               playsinline
               class="w-100"
-              controls
             ></video>
           }
 
@@ -76,7 +95,11 @@
               >/
               <span>{{ formatTime(videoDuration()) }}</span>
             </span>
-            <button class="btn btn-link p-0 me-1 control-icon" (click)="handleMute()">
+            <button
+              class="btn btn-link p-0 me-1 control-icon"
+              [disabled]="canDisablePlayback"
+              (click)="handleMute()"
+            >
               @if (isMuted()) {
                 <i class="bi bi-volume-mute-fill"></i>
               } @else {
@@ -95,13 +118,7 @@
           (click)="handleRecordButtonClick()"
         >
           @if (controlState() == 'RECORDING' || controlState() == 'PLAYING') {
-            <i
-              class="bi bi-circle-fill recording-dot"
-              [class.text-danger]="controlState() === 'RECORDING'"
-              [class.text-dark]="controlState() === 'PLAYING'"
-              [class.is-recording]="controlState() === 'RECORDING'"
-            >
-            </i>
+            Stop
           } @else if (controlState() == 'RECORDED' || controlState() == 'PLAYED') {
             Retake
           } @else {
@@ -112,9 +129,9 @@
           type="button"
           class="btn btn-primary ms-auto"
           [disabled]="videoUrl().length == 0"
-          (click)="handleRecordingDone()"
+          (click)="handleUseVideoButtonClick()"
         >
-          Done
+          Use Video
         </button>
       </div>
     </div>

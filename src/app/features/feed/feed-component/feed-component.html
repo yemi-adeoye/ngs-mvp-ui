@@ -1,1 +1,112 @@
-<ngs-content-editor></ngs-content-editor>
+<div class="row border-ngs rounded m-2 bg-white shadow">
+  <div class="header mt-2 d-flex align-items-center gap-2">
+    <div class="photo">
+      <a
+        class="profile-photo d-flex align-items-center justify-content-center"
+        [routerLink]="['/profile', feed?.user.displayName]"
+      >
+        @if (feed?.user.photoUrl) {
+          <img src="feed?.user.photoUrl" alt="" />
+        } @else {
+          <i class="bi bi-person-circle"></i>
+        }
+      </a>
+    </div>
+    <div class="d-flex flex-column">
+      <a [routerLink]="['/profile', feed?.user.displayName]" class="display-name fw-bold">{{
+        feed?.user.displayName
+      }}</a>
+
+      <span class="time small text-gray">{{
+        feed?.post.createdAt | relativeTime: clock.now()
+      }}</span>
+    </div>
+  </div>
+  @if (feed?.post.content) {
+    <div class="post mb-2">{{ feed?.post.content }}</div>
+  }
+
+  @if (feed?.media.length) {
+    <div class="mb-2 mt-2 d-flex gap-2 align-items-stretch overflow-x-auto">
+      @for (media of feed?.media; track media.url) {
+        @switch (media.category) {
+          @case ('PHOTO') {
+            <ngs-photo-previewer [photoUrl]="media.url"></ngs-photo-previewer>
+          }
+          @case ('AUDIO') {
+            <audio [src]="media.url"></audio>
+          }
+          @case ('VIDEO') {
+            <ngs-video-previewer [videoUrl]="media.url"></ngs-video-previewer>
+          }
+        }
+      }
+    </div>
+  }
+
+  <!-- comments -->
+  <div class="comments-container border-top mt-2">
+    <form>
+      <div class="d-flex rounded mt-2 mb-2 gap-2">
+        <div class="photo">
+          <a
+            class="profile-photo d-flex align-items-center justify-content-center"
+            [routerLink]="['/profile', feed?.user.displayName]"
+          >
+            @if (feed?.user.photoUrl) {
+              <img src="feed?.user.photoUrl" alt="" />
+            } @else {
+              <i class="bi bi-person-circle"></i>
+            }
+          </a>
+        </div>
+        <div class="composer-input d-flex w-100 border-ngs rounded position-relative">
+          <textarea
+            #contentTextArea
+            class="form-control composer-textarea"
+            formControlName="content"
+            placeholder=""
+            rows="1"
+            (input)="resizeTextArea($event)"
+          ></textarea>
+          <div class="composer-actions mt-2 position-relative">
+            <button
+              type="button"
+              class="composer-icon"
+              aria-label="Add photos"
+              title="Add photos"
+              (click)="handleMediaButtonClick()"
+            >
+              <i class="bi bi-camera" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn composer-icon"
+          aria-label="Send Comment"
+          title="Send comment"
+          (click)="handleCommentSendButtonClick(feed!.post.postId)"
+        >
+          <i class="bi bi-send" aria-hidden="true"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- stats -->
+  <div class="stat d-flex pt-1 pb-1 gap-4 justify-content-start border-top">
+    <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
+      <button class="btn p-0"><i class="bi bi-heart"></i></button>
+      <span class="count"></span>
+    </span>
+    <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
+      <button class="btn p-0"><i class="bi bi-chat"></i></button>
+      <span class="count"></span>
+    </span>
+    <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
+      <button class="btn p-0"><i class="bi bi-send"></i></button>
+      <span class="count"></span>
+    </span>
+  </div>
+</div>

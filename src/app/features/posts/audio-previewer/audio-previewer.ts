@@ -27,7 +27,7 @@ export class AudioPreviewer {
   recordingComplete: EventEmitter<AudioRecording> = new EventEmitter()
 
   @ViewChild('audioPlayer')
-  audioPlayer!: ElementRef<HTMLAudioElement>
+  audioPlayerElementRef!: ElementRef<HTMLAudioElement>
 
   playbackState = signal<MediaState>(IDLE)
 
@@ -48,7 +48,7 @@ export class AudioPreviewer {
 
   }
 
-  handleDelete() {
+  handleDeleteButtonClick() {
     if (this.audioUrl) {
       URL.revokeObjectURL(this.audioUrl)
       this.audioUrl = ''
@@ -62,29 +62,30 @@ export class AudioPreviewer {
 
   handleMute() {
     this.isMuted.set(!this.isMuted())
-    this.audioPlayer.nativeElement.muted = this.isMuted()
+    this.audioPlayerElementRef.nativeElement.muted = this.isMuted()
   }
 
   handleAudioPlayerTimeUpdate() {
-    this.audioCurrentTime.set(Math.floor(this.audioPlayer.nativeElement.currentTime))
+    const currentTime = Math.floor(this.audioPlayerElementRef.nativeElement.currentTime)
+    this.audioCurrentTime.set(currentTime)
   }
 
   handlePlayback() {
     switch (this.playbackState()) {
       case PLAYING:
         this.playbackState.set(PAUSED)
-        this.audioPlayer.nativeElement.pause()
+        this.audioPlayerElementRef.nativeElement.pause()
         break;
       case PLAYED:
         this.playbackState.set(PLAYING)
-        this.audioPlayer.nativeElement.play()
+        this.audioPlayerElementRef.nativeElement.play()
         break;
       case PAUSED:
         this.playbackState.set(PLAYING)
-        this.audioPlayer.nativeElement.play()
+        this.audioPlayerElementRef.nativeElement.play()
         break;
       case IDLE:
-        this.audioPlayer.nativeElement.play()
+        this.audioPlayerElementRef.nativeElement.play()
         this.playbackState.set(PLAYING)
         break;
       default:

@@ -1,4 +1,4 @@
-<div class="row border-ngs rounded m-2">
+<div class="row border-ngs rounded m-2 shadow">
   <div class="col-sm-12 p-2">
     <form [formGroup]="postForm">
       <div class="composer-input border-ngs rounded">
@@ -27,7 +27,7 @@
       @if (mediaMode() === 'picker') {
         <ngs-media-picker
           (mediaMode)="handleMediaModeSelect($event)"
-          (fileSelected)="handleFileSelect()"
+          (fileSelected)="handleLibraryButtonClick()"
         ></ngs-media-picker>
       }
 
@@ -47,15 +47,25 @@
       }
 
       @if (mediaMode() === 'photo') {
-        <ngs-photo-capture (mediaMode)="handleMediaModeSelect($event)"></ngs-photo-capture>
+        <ngs-photo-capture
+          (mediaMode)="handleMediaModeSelect($event)"
+          (photoComplete)="handlePhotoRecordingUpdate($event)"
+        ></ngs-photo-capture>
       }
 
-      <input #mediaInput type="file" accept="image/*, video/*" multiple hidden />
+      <input
+        #mediaInput
+        type="file"
+        accept="image/*, video/*, audio/*"
+        multiple
+        hidden
+        (change)="handleFileSelect($event)"
+      />
 
       <!--Media Previewer-->
 
       @if (totalMedia()) {
-        <div class="w-100 d-flex mt-2 gap-3 overflow-x-auto">
+        <div class="w-100 d-flex align-items-stretch mt-2 gap-3 overflow-x-auto">
           @for (i of audioRecordings(); track i.id) {
             <ngs-audio-previewer
               [recordingId]="i.id"
@@ -64,18 +74,34 @@
               (delete)="handleAudioItemDelete($event)"
             ></ngs-audio-previewer>
           }
+
+          @for (i of videoRecordings(); track i.id) {
+            <ngs-video-previewer
+              [recordingId]="i.id"
+              [videoUrl]="i.url"
+              (delete)="handleVideoItemDelete($event)"
+            ></ngs-video-previewer>
+          }
+
+          @for (i of photoRecordings(); track i.id) {
+            <ngs-photo-previewer
+              [recordingId]="i.id"
+              [photoUrl]="i.url"
+              (delete)="handlePhotoItemDelete($event)"
+            ></ngs-photo-previewer>
+          }
         </div>
       }
 
       <!-- Tag preview -->
       <div class="col-sm-12 mt-2 mb-2">
-        @for (tag of previewTags; track tag) {
+        @for (tag of previewTags(); track tag) {
           <span class="badge rounded-pill pill-text fw-normal border-ngs p-2 me-2 mt-2">
-            <span>{{ tag.tag }}</span>
+            <span>{{ tag.name }}</span>
             <button
               class="tag-remove"
               type="button"
-              [attr.aria-label]="'Remove ' + tag.tag"
+              [attr.aria-label]="'Remove ' + tag.name"
               (click)="handleTagDelete(tag.id)"
             >
               <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -92,9 +118,9 @@
           (change)="populateSelectedTags($event)"
         >
           <option selected value="0">Select Tags</option>
-          @for (tag of tags; track tag.id) {
-            @if (!previewTags.some((selected) => selected.id == tag.id)) {
-              <option id="{{ tag.id }}" value="{{ tag.id }}">{{ tag.tag }}</option>
+          @for (tag of tags(); track tag.id) {
+            @if (!previewTags().some((selected) => selected.id == tag.id)) {
+              <option id="{{ tag.id }}" value="{{ tag.id }}">{{ tag.name }}</option>
             }
           }
         </select>

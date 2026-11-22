@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ImagePreviewer } from './image-previewer';
+import { FeedContainer } from './feed-container';
 
-describe('ImagePreviewer', () => {
-  let component: ImagePreviewer;
-  let fixture: ComponentFixture<ImagePreviewer>;
+describe('FeedContainer', () => {
+  let component: FeedContainer;
+  let fixture: ComponentFixture<FeedContainer>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ImagePreviewer],
+      imports: [FeedContainer],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ImagePreviewer);
+    fixture = TestBed.createComponent(FeedContainer);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

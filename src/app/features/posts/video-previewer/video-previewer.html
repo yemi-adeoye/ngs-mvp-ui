@@ -1,0 +1,49 @@
+<div class="video-previewer-container d-flex flex-column flex-grow-1 bordered rounded">
+  <div class="p-1 d-flex flex-grow-1 position-relative">
+    <button class="btn control-icon delete p-0 position-absolute" (click)="handleDelete()">
+      <i class="bi bi-x"></i>
+    </button>
+    <video
+      #videoPlayer
+      [src]="videoUrl"
+      (ended)="handlePlayEnded()"
+      (timeupdate)="handleVideoPlayerTimeUpdate()"
+      (loadedmetadata)="handleMetaDataLoad(videoPlayer)"
+      playsinline
+      class="w-100 m-0"
+    ></video>
+
+    <button class="btn btn-link p-0 play position-absolute" (click)="handlePlayback()">
+      @if (playbackState() == 'IDLE' || playbackState() == 'PAUSED') {
+        <i class="bi bi-play-fill"></i>
+      }
+      @if (playbackState() == 'PLAYING') {
+        <i class="bi bi-pause-fill"></i>
+      }
+      @if (playbackState() == 'PLAYED') {
+        <i class="bi bi-arrow-counterclockwise"></i>
+      }
+    </button>
+
+    <button class="btn btn-link p-0 control-icon mute position-absolute" (click)="handleMute()">
+      @if (isMuted()) {
+        <i class="bi bi-volume-mute-fill"></i>
+      } @else {
+        <i class="bi bi-volume-up-fill"></i>
+      }
+    </button>
+  </div>
+
+  @if (playbackState() == 'PLAYING') {
+    <div class="progress">
+      <div
+        class="progress-bar progress-bar-animated"
+        role="progressbar"
+        [style.width.%]="playbackPercent()"
+        [aria-valuenow]="videoCurrentTime()"
+        [aria-valuemin]="0"
+        [aria-valuemax]="100"
+      ></div>
+    </div>
+  }
+</div>

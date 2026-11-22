@@ -1,0 +1,8 @@
+<ngs-content-editor (newPost)="handleNewPost($event)"></ngs-content-editor>
+<div>
+  @if (feed().length) {
+    @for (feed of feed(); track feed.post.postId) {
+      <ngs-feed-component [feed]="feed"></ngs-feed-component>
+    }
+  }
+</div>

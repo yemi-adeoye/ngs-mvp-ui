@@ -1,0 +1,8 @@
+<div class="photo-previewer-container d-flex flex-column flex-grow-1 bordered rounded">
+  <div class="p-1 d-flex flex-grow-1 position-relative photo-preview">
+    <button class="btn control-icon delete position-absolute" (click)="handleDelete()">
+      <i class="bi bi-x"></i>
+    </button>
+    <img [src]="photoUrl" class="w-100 m-0 object-fit-contain" />
+  </div>
+</div>

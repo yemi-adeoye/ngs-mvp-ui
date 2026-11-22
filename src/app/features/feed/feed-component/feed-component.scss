@@ -1,0 +1,100 @@
+@use '../../../../styles/variables' as ngs;
+.profile-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
+  margin: 0;
+}
+
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo i {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.border-ngs {
+  border: 1px solid ngs.$ngs-border;
+}
+
+.comments-container {
+  background-color: #f0eeee;
+  .profile-photo {
+    width: 22px;
+    height: 22px;
+  }
+  .profile-photo i {
+    font-size: 22px;
+    line-height: 1;
+  }
+}
+
+.composer-input {
+  position: relative;
+  background: #fff;
+  &:focus-within {
+    border-color: ngs.$ngs-teal;
+  }
+}
+
+.composer-textarea {
+  display: block;
+  width: 100%;
+  height: 12px;
+  max-height: 180px;
+  padding: 8px 10px 36px;
+  border-radius: 5px;
+  border: none;
+  box-shadow: none;
+  resize: none;
+  overflow-y: hidden;
+  background: transparent;
+  &:focus {
+    outline: none;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+.composer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 150ms ease;
+
+  &:hover {
+    color: ngs.$ngs-teal;
+  }
+
+  &:disabled {
+    color: #adb5bd;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ngs.$ngs-teal;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+}
+
+.composer-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

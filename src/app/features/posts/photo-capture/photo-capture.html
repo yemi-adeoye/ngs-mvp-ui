@@ -12,7 +12,42 @@
         ></button>
       </div>
 
-      <div class="modal-body">Capture a photo!</div>
+      <div class="modal-body">
+        <div class="photo-previewer-container d-flex flex-column border rounded">
+          <div class="camera-container">
+            @if (controlState() === 'IDLE') {
+              <video class="w-100" #camera autoplay muted playsInline></video>
+
+              <button
+                type="button"
+                class="camera-switch"
+                aria-label="Switch camera"
+                title="Switch camera"
+              >
+                <i class="bi bi-arrow-repeat"></i>
+              </button>
+            }
+            <canvas class="w-100" #capturedPhoto [hidden]="!photoUrl().length"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer d-flex">
+        <button class="btn btn-primary" type="button" (click)="handleCameraButtonClick()">
+          @if (controlState() == 'CAPTURED') {
+            Retake
+          } @else {
+            Take Photo
+          }
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary ms-auto"
+          [disabled]="photoUrl().length == 0"
+          (click)="handleUsePhotoButtonClick()"
+        >
+          Use Photo
+        </button>
+      </div>
     </div>
   </div>
 </div>
