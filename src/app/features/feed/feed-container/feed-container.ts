@@ -1,7 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ContentEditor } from '../../posts/content-editor/content-editor';
 import { FeedComponent } from '../feed-component/feed-component';
-import { PostItem } from '../../../core/services/impl/social';
+import { PostItem, SocialService } from '../../../core/services/impl/social';
 
 @Component({
   selector: 'ngs-feed-container',
@@ -10,7 +10,22 @@ import { PostItem } from '../../../core/services/impl/social';
   styleUrl: './feed-container.scss',
 })
 export class FeedContainerComponent {
+
+  socialService = inject(SocialService)
+
   feed = signal<PostItem[]>([])
+
+  async ngOnInit() {
+    this.socialService.getFeed().subscribe({
+      next: (data) => {
+        this.feed.set(data.feed)
+        console.log(data.feed[0])
+      },
+      error: (err) => {
+        console.error(err)
+      }
+    })
+  }
 
   handleNewPost(newPost: PostItem) {
     console.log(newPost)

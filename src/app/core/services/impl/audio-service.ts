@@ -40,7 +40,7 @@ export class AudioService {
 
       const audioUrl = URL.createObjectURL(blob);
 
-      this.recordingCompleteSubject.next({ id: this.currentRecordingId!, blob, duration, url: audioUrl })
+      this.recordingCompleteSubject.next({ id: this.currentRecordingId!, blob, duration, url: audioUrl, type: 'AUDIO' })
     }
     )
   }

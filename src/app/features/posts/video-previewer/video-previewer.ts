@@ -15,8 +15,8 @@ export class VideoPreviewer {
   @Output()
   delete: EventEmitter<string> = new EventEmitter()
 
-  // @Input()
-  videoDuration: number = 0;
+  @Input()
+  canDelete: boolean = false
 
   @Input()
   videoUrl: string = ''
@@ -27,12 +27,16 @@ export class VideoPreviewer {
   isMuted = signal<boolean>(false)
   playbackState = signal<MediaState>(IDLE)
   videoCurrentTime = signal<number>(0)
+
   playbackPercent = computed(() => {
     if (this.videoDuration == 0) {
       return 0;
     }
     return Math.round(this.videoCurrentTime() / this.videoDuration * 100)
   })
+
+  videoDuration: number = 0;
+
 
   handleDelete() {
     if (this.videoUrl) {

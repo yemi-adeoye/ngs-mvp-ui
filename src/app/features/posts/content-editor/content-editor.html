@@ -17,7 +17,7 @@
             aria-label="Add photos"
             title="Add photos"
             (click)="handleMediaButtonClick()"
-            [disabled]="totalMedia() >= MAX_MEDIA_COUNT"
+            [disabled]="this.media().length >= MAX_MEDIA_COUNT"
           >
             <i class="bi bi-camera" aria-hidden="true"></i>
           </button>
@@ -34,14 +34,14 @@
       @if (mediaMode() === 'audio') {
         <ngs-audio-capture
           (mediaMode)="handleMediaModeSelect($event)"
-          (recordingComplete)="handleAudioRecordingUpdate($event)"
+          (recordingComplete)="handleMediaUpdate($event)"
         ></ngs-audio-capture>
       }
 
       @if (mediaMode() === 'video') {
         <ngs-video-capture
           (mediaMode)="handleMediaModeSelect($event)"
-          (recordingComplete)="handleVideoRecordingUpdate($event)"
+          (recordingComplete)="handleMediaUpdate($event)"
         >
         </ngs-video-capture>
       }
@@ -49,7 +49,7 @@
       @if (mediaMode() === 'photo') {
         <ngs-photo-capture
           (mediaMode)="handleMediaModeSelect($event)"
-          (photoComplete)="handlePhotoRecordingUpdate($event)"
+          (photoComplete)="handleMediaUpdate($event)"
         ></ngs-photo-capture>
       }
 
@@ -63,35 +63,37 @@
       />
 
       <!--Media Previewer-->
-
-      @if (totalMedia()) {
-        <div class="w-100 d-flex align-items-stretch mt-2 gap-3 overflow-x-auto">
-          @for (i of audioRecordings(); track i.id) {
-            <ngs-audio-previewer
-              [recordingId]="i.id"
-              [audioUrl]="i.url"
-              [audioDuration]="i.duration"
-              (delete)="handleAudioItemDelete($event)"
-            ></ngs-audio-previewer>
+      <div class="d-flex w-100">
+        @for (media of media(); track media.url) {
+          @switch (media?.type) {
+            @case ('IMAGE') {
+              <ngs-photo-previewer
+                [recordingId]="media.id"
+                [photoUrl]="media.url"
+                [canDelete]="true"
+                (delete)="handleMediaDelete(media.id)"
+              ></ngs-photo-previewer>
+            }
+            @case ('AUDIO') {
+              <ngs-audio-previewer
+                [audioUrl]="media.url"
+                [audioDuration]="media.duration"
+                [recordingId]="media.id"
+                [canDelete]="true"
+                (delete)="handleMediaDelete(media.id)"
+              ></ngs-audio-previewer>
+            }
+            @case ('VIDEO') {
+              <ngs-video-previewer
+                [recordingId]="media.id"
+                [videoUrl]="media.url"
+                [canDelete]="true"
+                (delete)="handleMediaDelete(media.id)"
+              ></ngs-video-previewer>
+            }
           }
-
-          @for (i of videoRecordings(); track i.id) {
-            <ngs-video-previewer
-              [recordingId]="i.id"
-              [videoUrl]="i.url"
-              (delete)="handleVideoItemDelete($event)"
-            ></ngs-video-previewer>
-          }
-
-          @for (i of photoRecordings(); track i.id) {
-            <ngs-photo-previewer
-              [recordingId]="i.id"
-              [photoUrl]="i.url"
-              (delete)="handlePhotoItemDelete($event)"
-            ></ngs-photo-previewer>
-          }
-        </div>
-      }
+        }
+      </div>
 
       <!-- Tag preview -->
       <div class="col-sm-12 mt-2 mb-2">

@@ -1,6 +1,6 @@
 import { Service, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import { MediaRecording } from '../../../models/media';
+import { MediaRecording, MediaType } from '../../../models/media';
 
 export interface VideoRecording extends MediaRecording {
 
@@ -66,7 +66,7 @@ export class VideoService {
 
       const videoUrl = URL.createObjectURL(blob);
 
-      this.recordingCompleteSubject.next({ id: this.currentRecordingId!, blob, duration, url: videoUrl })
+      this.recordingCompleteSubject.next({ id: this.currentRecordingId!, blob, duration, url: videoUrl, type: 'VIDEO' })
     }
     )
 

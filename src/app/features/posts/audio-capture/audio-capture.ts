@@ -42,7 +42,8 @@ export class AudioCapture {
     blob: null,
     duration: 0,
     id: '',
-    url: ''
+    url: '',
+    type: 'AUDIO'
   }
 
   audioUrl: string = ''
@@ -189,6 +190,8 @@ export class AudioCapture {
     this.playbackState.set(IDLE);
 
     this.recordedAudio = recording
+
+    console.log(recording)
   }
 
   handleRecordingDone() {

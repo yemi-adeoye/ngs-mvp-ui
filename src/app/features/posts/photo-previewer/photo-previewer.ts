@@ -16,6 +16,9 @@ export class PhotoPreviewer {
   @Output()
   delete: EventEmitter<string> = new EventEmitter()
 
+  @Input()
+  canDelete: boolean = false
+
   handleDelete() {
     this.delete.emit(this.recordingId)
   }

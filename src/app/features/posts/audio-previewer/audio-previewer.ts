@@ -23,9 +23,6 @@ export class AudioPreviewer {
   @Output()
   delete: EventEmitter<string> = new EventEmitter()
 
-  @Output()
-  recordingComplete: EventEmitter<AudioRecording> = new EventEmitter()
-
   @ViewChild('audioPlayer')
   audioPlayerElementRef!: ElementRef<HTMLAudioElement>
 
@@ -39,6 +36,9 @@ export class AudioPreviewer {
     }
     return Math.round(this.audioCurrentTime() / this.audioDuration * 100)
   })
+
+  @Input()
+  canDelete: boolean = false
 
   ngOnDestroy(): void {
     if (this.audioUrl) {

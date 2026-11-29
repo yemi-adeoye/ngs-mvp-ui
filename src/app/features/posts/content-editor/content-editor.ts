@@ -1,8 +1,7 @@
-import { Component, computed, ElementRef, EventEmitter, inject, Output, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Output, signal, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { AudioRecording } from '../../../core/services/impl/audio-service';
 import { PostItem, SocialService } from '../../../core/services/impl/social';
-import { VideoRecording } from '../../../core/services/impl/video-service';
+import { MediaRecording, MediaType } from '../../../models/media';
 import { AudioCapture } from '../audio-capture/audio-capture';
 import { AudioPreviewer } from '../audio-previewer/audio-previewer';
 import { MediaPicker } from '../media-picker/media-picker';
@@ -22,14 +21,12 @@ export interface Tags { id: number, name: string }
   styleUrl: './content-editor.scss',
 })
 export class ContentEditor {
-  audioRecordings = signal<AudioRecording[]>([])
-  videoRecordings = signal<VideoRecording[]>([])
-  photoRecordings = signal<PhotoRecording[]>([])
 
+
+  media = signal<(MediaRecording | PhotoRecording)[]>([])
 
   mediaMode = signal<MediaMode>(null)
 
-  totalMedia = computed<number>(() => this.audioRecordings().length + this.photoRecordings().length + this.videoRecordings().length)
   MAX_MEDIA_COUNT = 5
 
   postForm = new FormGroup({
@@ -76,13 +73,14 @@ export class ContentEditor {
 
   }
 
+  // TODO : this code is replicated in the feed component consider reactoring.
   async handleFileSelect(event: Event) {
     const input = event.target as HTMLInputElement
     const files = Array.from(input.files ?? [])
     if (!files.length) {
       return;
     }
-    const max = this.MAX_MEDIA_COUNT - this.totalMedia()
+    const max = this.MAX_MEDIA_COUNT - this.media().length
     if (max <= 0) {
       return
     }
@@ -91,14 +89,15 @@ export class ContentEditor {
       const url = URL.createObjectURL(file);
       const fileType = this.getFileType(file.type);
       switch (fileType?.toUpperCase()) {
-        case 'IMAGE':
-          this.handlePhotoRecordingUpdate({
+        case MediaType.image:
+          this.handleMediaUpdate({
             blob: file,
             id: crypto.randomUUID(),
-            url
+            url,
+            type: 'IMAGE'
           })
           break;
-        case 'AUDIO': {
+        case MediaType.audio: {
           try {
             const duration = await this.getAudioDuration(file);
 
@@ -109,11 +108,12 @@ export class ContentEditor {
 
             const url = URL.createObjectURL(file);
 
-            this.handleAudioRecordingUpdate({
+            this.handleMediaUpdate({
               blob: file,
               id: crypto.randomUUID(),
               url,
-              duration: Math.floor(duration)
+              duration: Math.floor(duration),
+              type: 'AUDIO'
             });
 
           } catch (error) {
@@ -122,7 +122,7 @@ export class ContentEditor {
 
           break;
         }
-        case 'VIDEO': {
+        case MediaType.video: {
           try {
             const duration = await this.getVideoDuration(file);
 
@@ -133,11 +133,12 @@ export class ContentEditor {
 
             const url = URL.createObjectURL(file);
 
-            this.handleVideoRecordingUpdate({
+            this.handleMediaUpdate({
               blob: file,
               id: crypto.randomUUID(),
               url,
-              duration: Math.floor(duration)
+              duration: Math.floor(duration),
+              type: 'VIDEO'
             });
 
           } catch (error) {
@@ -223,23 +224,11 @@ export class ContentEditor {
     this.previewTags.set(filtered)
   }
 
-  handleAudioRecordingUpdate(recording: AudioRecording) {
-    const without = this.audioRecordings().filter(rec => rec.id != recording.id)
-    this.audioRecordings.set([...without, recording])
+  handleMediaUpdate(recording: MediaRecording | PhotoRecording) {
 
-  }
+    const without = this.media().filter(rec => rec.id != recording.id)
+    this.media.set([...without, recording])
 
-  handleVideoRecordingUpdate(recording: VideoRecording) {
-    const without = this.videoRecordings().filter(rec => rec.id != recording.id)
-    this.videoRecordings.set([...without, recording])
-
-  }
-
-  handlePhotoRecordingUpdate(recording: PhotoRecording) {
-    console.log(recording)
-    const without = this.photoRecordings().filter(rec => rec.id != recording.id)
-    this.photoRecordings.set([...without, recording])
-    console.log(this.photoRecordings())
   }
 
   handlePostButtonClick() {
@@ -250,9 +239,7 @@ export class ContentEditor {
 
     post.append('content', postFormContent.content!)
 
-    this.combineMedia(post)
-
-
+    this.prepareMedia(post)
 
     this.previewTags().forEach(tag => post.append('tags', tag.id!.toString()))
 
@@ -272,50 +259,22 @@ export class ContentEditor {
     console.log(post);
   }
 
-  handleAudioItemDelete(id: string) {
-
-    const updatedRecordings = this.audioRecordings().filter((item) => item.id !== id)
-    this.audioRecordings.set(updatedRecordings)
-
-    console.log(this.audioRecordings())
+  handleMediaDelete(id: string) {
+    const updatedRecordings = this.media().filter((item) => item.id !== id)
+    this.media.set(updatedRecordings)
   }
 
-  handleVideoItemDelete(id: string) {
-
-    const updatedRecordings = this.videoRecordings().filter((item) => item.id !== id)
-    this.videoRecordings.set(updatedRecordings)
-
-  }
-
-  handlePhotoItemDelete(id: string) {
-    const updatedRecordings = this.photoRecordings().filter((item) => item.id !== id)
-    this.photoRecordings.set(updatedRecordings)
-  }
 
   private contentCleanUp() {
     this.postForm.reset()
-    this.videoRecordings().forEach(item => URL.revokeObjectURL(item.url))
-    this.audioRecordings().forEach(item => URL.revokeObjectURL(item.url))
-    this.photoRecordings().forEach(item => URL.revokeObjectURL(item.url))
-
-    this.photoRecordings.set([])
-    this.audioRecordings.set([])
-    this.videoRecordings.set([])
+    this.media().forEach(item => URL.revokeObjectURL(item.url))
+    this.media.set([])
     this.previewTags.set([])
   }
 
-  private combineMedia(post: FormData) {
-
-    for (const video of this.videoRecordings()) {
-      console.log(video.blob?.type)
-    }
-    const media = [
-      ...this.audioRecordings(),
-      ...this.videoRecordings(),
-      ...this.photoRecordings()
-    ];
+  private prepareMedia(post: FormData) {
     // TODO fix these extension issues properly
-    media.forEach(item => {
+    this.media().forEach(item => {
       if (item.blob) {
         let filename = "blob"
         if (item.blob.type.startsWith('video')) {

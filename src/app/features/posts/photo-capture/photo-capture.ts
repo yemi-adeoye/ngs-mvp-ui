@@ -1,11 +1,13 @@
 import { Component, ElementRef, EventEmitter, Output, signal, ViewChild } from '@angular/core';
 import { CAPTURED, IDLE, MediaState } from '../../../models/media.state';
 import { MediaMode } from '../content-editor/content-editor';
+import { MediaType } from '../../../models/media';
 
 export interface PhotoRecording {
   blob: Blob | null,
   id: string
-  url: string
+  url: string,
+  type: 'IMAGE'
 }
 
 @Component({
@@ -42,7 +44,8 @@ export class PhotoCapture {
   capturedPhoto: PhotoRecording = {
     blob: null,
     id: '',
-    url: ''
+    url: '',
+    type: 'IMAGE'
   };
 
 
@@ -57,8 +60,6 @@ export class PhotoCapture {
         audio: false,
         video: true
       });
-
-      console.log(this.cameraElementRef)
 
       if (this.cameraElementRef) {
         await this.attachCamera(this.cameraElementRef);
@@ -83,7 +84,8 @@ export class PhotoCapture {
         this.capturedPhoto = {
           blob: null,
           id: '',
-          url: ''
+          url: '',
+          type: 'IMAGE'
         }
 
         break;
@@ -133,7 +135,8 @@ export class PhotoCapture {
       this.capturedPhoto = {
         id: crypto.randomUUID(),
         blob,
-        url: this.photoUrl()
+        url: this.photoUrl(),
+        type: 'IMAGE'
       };
 
       this.controlState.set(CAPTURED)

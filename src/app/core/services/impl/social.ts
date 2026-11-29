@@ -18,6 +18,16 @@ export interface PostDetail {
   updatedAt: string
 }
 
+export interface CommentDetail {
+  content: string | null,
+  postId: number,
+  userId: number
+  createdAt: string,
+  updatedAt: string,
+  media: string,
+  id: number
+}
+
 export interface TagItem {
   tag: string
 }
@@ -35,12 +45,21 @@ export interface PostItem {
   tags: TagItem[]
   user: PostUser
   post: PostDetail
+  comments: CommentDetail[]
 
+}
+
+export interface Feed {
+  feed: PostItem[]
 }
 
 @Service()
 export class SocialService {
   private readonly http = inject(HttpClient)
+
+  getFeed(): Observable<Feed> {
+    return this.http.get<Feed>(`${environment.BACKEND_URL}/feed`, { withCredentials: true })
+  }
 
   getTags(): Observable<Tags> {
     return this.http.get<Tags>(`${environment.BACKEND_URL}/tag`, { withCredentials: true })

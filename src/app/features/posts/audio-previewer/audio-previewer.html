@@ -1,11 +1,14 @@
 <div class="audio-previewer-container d-flex flex-column flex-grow-1 bordered rounded">
   <div class="d-flex p-0 position-relative">
-    <button
-      class="btn control-icon delete ms-auto position-absolute"
-      (click)="handleDeleteButtonClick()"
-    >
-      <i class="bi bi-x"></i>
-    </button>
+    @if (canDelete) {
+      <button
+        class="btn control-icon delete ms-auto position-absolute"
+        (click)="handleDeleteButtonClick()"
+      >
+        <i class="bi bi-x"></i>
+      </button>
+    }
+
     <div class="visualizer w-100 d-flex"></div>
   </div>
 

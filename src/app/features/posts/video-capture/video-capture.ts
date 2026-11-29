@@ -45,7 +45,8 @@ export class VideoCapture {
     blob: null,
     duration: 0,
     id: '',
-    url: ''
+    url: '',
+    type: 'VIDEO'
   }
 
   constructor(private readonly videoService: VideoService) { }

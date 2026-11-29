@@ -1,8 +1,11 @@
 <div class="video-previewer-container d-flex flex-column flex-grow-1 bordered rounded">
   <div class="p-1 d-flex flex-grow-1 position-relative">
-    <button class="btn control-icon delete p-0 position-absolute" (click)="handleDelete()">
-      <i class="bi bi-x"></i>
-    </button>
+    @if (canDelete) {
+      <button class="btn control-icon delete p-0 position-absolute" (click)="handleDelete()">
+        <i class="bi bi-x"></i>
+      </button>
+    }
+
     <video
       #videoPlayer
       [src]="videoUrl"
