@@ -1,4 +1,7 @@
 <ngs-content-editor (newPost)="handleNewPost($event)"></ngs-content-editor>
 <div>
-  <ngs-feed-component [feeds]="feed()"></ngs-feed-component>
+  <ngs-feed-component
+    [feeds]="feed()"
+    (commentCreated)="handleNewComment($event)"
+  ></ngs-feed-component>
 </div>

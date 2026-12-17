@@ -1,4 +1,83 @@
 @for (feed of feeds; track feed.post.postId) {
+  <!--<div>
+    <div>
+      {{ feed.post.content }}
+    </div>
+
+    <b>{{ feed.comments.length }}</b>
+    <input
+      #mediaInput
+      type="file"
+      accept="image/*, video/*, audio/*"
+      hidden
+      (change)="handleFileSelect($event, feed.post.postId)"
+    />
+    <div class="composer-input w-100 border-ngs rounded">
+      <div class="d-flex position-relative w-100">
+        <textarea
+          #commentInput
+          class="form-control composer-textarea"
+          placeholder=""
+          rows="1"
+          (input)="resizeTextArea($event)"
+        ></textarea>
+        <div class="composer-actions mt-2 position-relative">
+          <button
+            type="button"
+            class="composer-icon"
+            aria-label="Add photos"
+            title="Add photos"
+            (click)="mediaInput.click()"
+            [disabled]="commentHasMedia(feed.post.postId)"
+          >
+            <i class="bi bi-camera" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      @let commentMedia = getCommentMediaById(feed.post.postId);
+
+      <div class="w-100 d-flex align-items-stretch mt-2 gap-3 overflow-x-auto">
+        @if (commentMedia) {
+          @switch (commentMedia.type) {
+            @case ('AUDIO') {
+              <ngs-audio-previewer
+                [recordingId]="commentMedia.id"
+                [audioUrl]="commentMedia.url"
+                [audioDuration]="commentMedia.duration"
+                (delete)="handleMediaDelete($event)"
+              ></ngs-audio-previewer>
+            }
+
+            @case ('VIDEO') {
+              <ngs-video-previewer
+                [recordingId]="commentMedia.id"
+                [videoUrl]="commentMedia.url"
+                (delete)="handleMediaDelete($event)"
+              ></ngs-video-previewer>
+            }
+
+            @case ('IMAGE') {
+              <ngs-photo-previewer
+                [recordingId]="commentMedia.id"
+                [photoUrl]="commentMedia.url"
+                (delete)="handleMediaDelete($event)"
+              ></ngs-photo-previewer>
+            }
+          }
+        }
+      </div>
+      <button
+        type="button"
+        class="btn composer-icon"
+        aria-label="Send Comment"
+        title="Send comment"
+        (click)="handleCommentSendButtonClick(commentInput.value, feed!.post.postId, commentInput)"
+      >
+        <i class="bi bi-send" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>-->
   <div class="row border-ngs rounded m-2 bg-white shadow">
     <div class="header mt-2 d-flex align-items-center gap-2">
       <div class="photo">
@@ -45,114 +124,112 @@
       </div>
     }
 
-    <!-- comments -->
     <div class="comments-container border-top mt-2">
       @for (comment of feed.comments; track comment.id) {
-        <ngs-comment></ngs-comment>
+        <ngs-comment [comment]="comment"></ngs-comment>
       }
-      <form>
-        <input
-          #mediaInput
-          type="file"
-          accept="image/*, video/*, audio/*"
-          hidden
-          (change)="handleFileSelect($event, feed.post.postId)"
-        />
-        <div class="d-flex rounded mt-2 mb-2 gap-2">
-          <div class="photo">
-            <a
-              class="profile-photo d-flex align-items-center justify-content-center"
-              [routerLink]="['/profile', feed?.user.displayName]"
-            >
-              @if (feed?.user.photoUrl) {
-                <img src="feed?.user.photoUrl" alt="" />
-              } @else {
-                <i class="bi bi-person-circle"></i>
-              }
-            </a>
-          </div>
-          <div class="composer-input w-100 border-ngs rounded">
-            <div class="d-flex position-relative w-100">
-              <textarea
-                #contentTextArea
-                class="form-control composer-textarea"
-                formControlName="content"
-                placeholder=""
-                rows="1"
-                (input)="resizeTextArea($event)"
-              ></textarea>
-              <div class="composer-actions mt-2 position-relative">
-                <button
-                  type="button"
-                  class="composer-icon"
-                  aria-label="Add photos"
-                  title="Add photos"
-                  (click)="mediaInput.click()"
-                  [disabled]="commentHasMedia(feed.post.postId)"
-                >
-                  <i class="bi bi-camera" aria-hidden="true"></i>
-                </button>
-              </div>
+      <input
+        #mediaInput
+        type="file"
+        accept="image/*, video/*, audio/*"
+        hidden
+        (change)="handleFileSelect($event, feed.post.postId)"
+      />
+      <div class="d-flex rounded mt-2 mb-2 gap-2">
+        <div class="photo">
+          <a
+            class="profile-photo d-flex align-items-center justify-content-center"
+            [routerLink]="['/profile', feed?.user.displayName]"
+          >
+            @if (feed?.user.photoUrl) {
+              <img src="feed?.user.photoUrl" alt="" />
+            } @else {
+              <i class="bi bi-person-circle"></i>
+            }
+          </a>
+        </div>
+        <div class="composer-input w-100 border-ngs rounded">
+          <div class="d-flex position-relative w-100">
+            <textarea
+              #commentInput
+              class="form-control composer-textarea"
+              placeholder=""
+              rows="1"
+              (input)="resizeTextArea($event)"
+            ></textarea>
+            <div class="composer-actions mt-2 position-relative">
+              <button
+                type="button"
+                class="composer-icon"
+                aria-label="Add photos"
+                title="Add photos"
+                (click)="mediaInput.click()"
+                [disabled]="commentHasMedia(feed.post.postId)"
+              >
+                <i class="bi bi-camera" aria-hidden="true"></i>
+              </button>
             </div>
-            @let commentMedia = getCommentMediaById(feed.post.postId);
+          </div>
 
-            <div class="w-100 d-flex align-items-stretch mt-2 gap-3 overflow-x-auto">
-              @if (commentMedia) {
-                @switch (commentMedia.type) {
-                  @case ('AUDIO') {
-                    <ngs-audio-previewer
-                      [recordingId]="commentMedia.id"
-                      [audioUrl]="commentMedia.url"
-                      [audioDuration]="commentMedia.duration"
-                      (delete)="handleMediaDelete($event)"
-                    ></ngs-audio-previewer>
-                  }
+          @let commentMedia = getCommentMediaById(feed.post.postId);
 
-                  @case ('VIDEO') {
-                    <ngs-video-previewer
-                      [recordingId]="commentMedia.id"
-                      [videoUrl]="commentMedia.url"
-                      (delete)="handleMediaDelete($event)"
-                    ></ngs-video-previewer>
-                  }
+          <div class="w-100 d-flex align-items-stretch mt-2 gap-3 overflow-x-auto">
+            @if (commentMedia) {
+              @switch (commentMedia.type) {
+                @case ('AUDIO') {
+                  <ngs-audio-previewer
+                    [recordingId]="commentMedia.id"
+                    [audioUrl]="commentMedia.url"
+                    [audioDuration]="commentMedia.duration"
+                    (delete)="handleMediaDelete($event)"
+                  ></ngs-audio-previewer>
+                }
 
-                  @case ('IMAGE') {
-                    <ngs-photo-previewer
-                      [recordingId]="commentMedia.id"
-                      [photoUrl]="commentMedia.url"
-                      (delete)="handleMediaDelete($event)"
-                    ></ngs-photo-previewer>
-                  }
+                @case ('VIDEO') {
+                  <ngs-video-previewer
+                    [recordingId]="commentMedia.id"
+                    [videoUrl]="commentMedia.url"
+                    (delete)="handleMediaDelete($event)"
+                  ></ngs-video-previewer>
+                }
+
+                @case ('IMAGE') {
+                  <ngs-photo-previewer
+                    [recordingId]="commentMedia.id"
+                    [photoUrl]="commentMedia.url"
+                    (delete)="handleMediaDelete($event)"
+                  ></ngs-photo-previewer>
                 }
               }
-            </div>
+            }
           </div>
-          <button
-            type="button"
-            class="btn composer-icon"
-            aria-label="Send Comment"
-            title="Send comment"
-            (click)="handleCommentSendButtonClick(feed!.post.postId)"
-          >
-            <i class="bi bi-send" aria-hidden="true"></i>
-          </button>
         </div>
-      </form>
+        <button
+          type="button"
+          class="btn composer-icon"
+          aria-label="Send Comment"
+          title="Send comment"
+          (click)="
+            handleCommentSendButtonClick(commentInput.value, feed!.post.postId, commentInput)
+          "
+        >
+          <i class="bi bi-send" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
 
-    <!-- stats -->
     <div class="stat d-flex pt-1 pb-1 gap-4 justify-content-start border-top">
       <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
         <button class="btn p-0"><i class="bi bi-heart"></i></button>
-        <span class="count"></span>
+        <span class="count">{{ feed?.stats?.likes ? feed?.stats?.likes : '' }}</span>
       </span>
       <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
         <button class="btn p-0"><i class="bi bi-chat"></i></button>
-        <span class="count"></span>
+        <span class="count">{{ feed?.stats?.comments ? feed?.stats?.comments : '' }}</span>
       </span>
       <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
         <button class="btn p-0"><i class="bi bi-send"></i></button>
-        <span class="count"></span>
+        <span class="count">{{ feed?.stats?.shares ? feed?.stats?.shares : '' }}</span>
       </span>
     </div>
   </div>

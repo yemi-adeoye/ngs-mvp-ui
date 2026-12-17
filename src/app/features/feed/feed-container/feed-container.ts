@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ContentEditor } from '../../posts/content-editor/content-editor';
 import { FeedComponent } from '../feed-component/feed-component';
-import { PostItem, SocialService } from '../../../core/services/impl/social';
+import { CommentDetail, CommentWithPostStats, PostItem, SocialService } from '../../../core/services/impl/social';
 
 @Component({
   selector: 'ngs-feed-container',
@@ -28,8 +28,18 @@ export class FeedContainerComponent {
   }
 
   handleNewPost(newPost: PostItem) {
-    console.log(newPost)
     this.feed.set([newPost, ...this.feed()])
+  }
+
+  handleNewComment(newComment: CommentWithPostStats) {
+    this.feed().map(item => {
+      if (item.post.postId === newComment.comment.postId) {
+        item.stats = { ...item.stats, ...newComment.postStats }
+        item.comments.push(newComment.comment)
+      }
+    })
+
+    this.feed.set([...this.feed()])
   }
 }
 

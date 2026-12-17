@@ -1,1 +1,59 @@
-<p>comment works!</p>
+<div class="header mt-2 d-flex align-items-center gap-2 border-bottom-1">
+  <div class="photo">
+    <a
+      class="profile-photo d-flex align-items-center justify-content-center"
+      [routerLink]="['/profile', comment?.displayName]"
+    >
+      @if (comment?.photoUrl) {
+        <img src="feed?.user.photoUrl" alt="" />
+      } @else {
+        <i class="bi bi-person-circle"></i>
+      }
+    </a>
+  </div>
+  <div class="d-flex flex-column">
+    <a [routerLink]="['/profile', comment?.displayName]" class="display-name fw-bold">{{
+      comment?.displayName
+    }}</a>
+
+    <span class="time small text-gray">{{ comment?.createdAt | relativeTime: clock.now() }}</span>
+  </div>
+</div>
+<!-- can edit the comment  -->
+@if (comment?.content) {
+  <div class="post mb-2">{{ comment?.content }}</div>
+}
+
+@if (comment?.mediaType) {
+  @switch (comment?.mediaType) {
+    @case ('AUDIO') {
+      <ngs-audio-previewer [audioUrl]="comment.url" [audioDuration]="5"></ngs-audio-previewer>
+    }
+
+    @case ('VIDEO') {
+      <ngs-video-previewer [videoUrl]="comment.url"></ngs-video-previewer>
+    }
+
+    @case ('PHOTO') {
+      <ngs-photo-previewer [photoUrl]="comment.url"></ngs-photo-previewer>
+    }
+  }
+}
+
+@if (comment?.content || comment?.mediaType) {
+  <!-- stats -->
+  <div class="stat d-flex pt-1 pb-1 gap-4 justify-content-start border-top">
+    <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
+      <button class="btn p-0"><i class="bi bi-heart"></i></button>
+      <span class="count"></span>
+    </span>
+    <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
+      <button class="btn p-0"><i class="bi bi-chat"></i></button>
+      <span class="count"></span>
+    </span>
+    <span class="stat-icon d-flex align-items-center justify-content-center gap-2">
+      <button class="btn p-0"><i class="bi bi-send"></i></button>
+      <span class="count"></span>
+    </span>
+  </div>
+}

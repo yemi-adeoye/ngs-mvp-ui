@@ -1,5 +1,5 @@
-import { Component, inject, Input, signal } from '@angular/core';
-import { PostItem, SocialService } from '../../../core/services/impl/social';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, Output, signal } from '@angular/core';
+import { CommentDetail, CommentWithPostStats, PostDetail, PostItem, SocialService } from '../../../core/services/impl/social';
 import { JsonPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { RelativeTimePipe } from '../../../shared/pipes/relative-time-pipe';
@@ -10,14 +10,20 @@ import { MediaRecording, MediaType } from '../../../models/media';
 import { PhotoRecording } from '../../posts/photo-capture/photo-capture';
 import { AudioPreviewer } from '../../posts/audio-previewer/audio-previewer';
 import { Comment } from '../../comments/comment/comment';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'ngs-feed-component',
-  imports: [RelativeTimePipe, RouterLink, VideoPreviewer, PhotoPreviewer, AudioPreviewer, Comment],
+  imports: [RelativeTimePipe, RouterLink, VideoPreviewer, PhotoPreviewer, AudioPreviewer, Comment, ReactiveFormsModule],
   templateUrl: './feed-component.html',
   styleUrl: './feed-component.scss',
+  // changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FeedComponent {
+
+  // constructor(private cdr: ChangeDetectorRef) {
+
+  // }
 
   private readonly socialService = inject(SocialService)
   clock = inject(ClockService)
@@ -29,6 +35,9 @@ export class FeedComponent {
 
   @Input()
   feeds: PostItem[] | null = null
+
+  @Output()
+  commentCreated = new EventEmitter<CommentWithPostStats>();
 
   resizeTextArea(event: Event): void {
     const textarea = event.target as HTMLTextAreaElement
@@ -44,6 +53,7 @@ export class FeedComponent {
   getCommentMediaById(id: number): MediaRecording | PhotoRecording | undefined {
     return this.commentMediaUploads().get(id)
   }
+
 
 
   handleMediaDelete($event: string) {
@@ -202,9 +212,10 @@ export class FeedComponent {
     });
   }
 
-  handleCommentSendButtonClick(postId: number) {
+  handleCommentSendButtonClick(content: string, postId: number, elemRef: HTMLTextAreaElement) {
     const comment = new FormData()
-    comment.append('content', "some text")
+
+    comment.append('content', content)
     comment.append('postId', postId.toString())
 
     const relatedMedia = this.getCommentMediaById(postId)
@@ -216,7 +227,20 @@ export class FeedComponent {
 
     this.socialService.createComment(comment).subscribe({
       next: (res) => {
+        // do clean up
+        console.timeEnd('Comment Request')
+
+        console.log(this.commentMediaUploads())
+        this.commentMediaUploads().delete(postId);
+        console.log(this.commentMediaUploads())
+
+        elemRef.value = ''
+
         console.log(res)
+
+        // append comment to feed
+        this.commentCreated.emit(res)
+
       },
       error: (err) => {
         console.log(err)

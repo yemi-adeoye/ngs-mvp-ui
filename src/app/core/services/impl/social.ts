@@ -21,10 +21,14 @@ export interface PostDetail {
 export interface CommentDetail {
   content: string | null,
   postId: number,
-  userId: number
+  userId: number,
+  displayName: string,
+  photoUrl: string,
   createdAt: string,
   updatedAt: string,
-  media: string,
+  url: string,
+  mediaType: string | null
+  mediaDuration: number,
   id: number
 }
 
@@ -45,12 +49,24 @@ export interface PostItem {
   tags: TagItem[]
   user: PostUser
   post: PostDetail
+  stats: PostStatistics
   comments: CommentDetail[]
 
 }
 
 export interface Feed {
   feed: PostItem[]
+}
+
+export interface PostStatistics {
+  comments: number,
+  likes: number,
+  shares: number
+}
+
+export interface CommentWithPostStats {
+  comment: CommentDetail;
+  postStats: PostStatistics;
 }
 
 @Service()
@@ -69,7 +85,7 @@ export class SocialService {
     return this.http.post<PostItem>(`${environment.BACKEND_URL}/post`, post, { withCredentials: true })
   }
 
-  createComment(comment: FormData): Observable<string> {
-    return this.http.post<string>(`${environment.BACKEND_URL}/comment/`, comment, { withCredentials: true })
+  createComment(comment: FormData): Observable<CommentWithPostStats> {
+    return this.http.post<CommentWithPostStats>(`${environment.BACKEND_URL}/comment/`, comment, { withCredentials: true })
   }
 }
